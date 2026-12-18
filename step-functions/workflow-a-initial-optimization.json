@@ -1,0 +1,155 @@
+{
+  "name": "InitialSeatingOptimization",
+  "stateMachineType": "STANDARD",
+  "definition": {
+    "Comment": "Initial Seating Optimization Workflow - Shaadi Seating Solver",
+    "StartAt": "ValidateWeddingData",
+    "States": {
+      "ValidateWeddingData": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:validate-wedding-data",
+        "Next": "FetchGuests",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "FetchGuests": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:fetch-guests",
+        "Next": "FetchRelationships",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "FetchRelationships": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:fetch-relationships",
+        "Next": "FetchVenueConfig",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "FetchVenueConfig": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:fetch-venue-config",
+        "Next": "ValidateHardConstraints",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "ValidateHardConstraints": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function-validate-hard-constraints",
+        "Next": "GenerateRelationshipGraph",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "GenerateRelationshipGraph": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function-generate-relationship-graph",
+        "Next": "ExecuteSeatingOptimizer",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "ExecuteSeatingOptimizer": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:execute-seating-optimizer",
+        "Next": "CalculateComfortScores",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "CalculateComfortScores": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:calculate-comfort-scores",
+        "Next": "ValidateFinalSeating",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "ValidateFinalSeating": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function-validate-final-seating",
+        "Next": "SaveAssignmentsDynamoDB",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "SaveAssignmentsDynamoDB": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function-save-assignments-dynamodb",
+        "Next": "UpdateSeatingVersion",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "UpdateSeatingVersion": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function-update-seating-version",
+        "Next": "ReturnResults",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "ReturnResults": {
+        "Type": "Succeed",
+        "End": true
+      },
+      "ReturnError": {
+        "Type": "Fail",
+        "Cause": "$.error.cause",
+        "Error": "$.error.error"
+      }
+    }
+  },
+  "Outputs": {
+    "workflow": "InitialSeatingOptimization",
+    "status": "completed"
+  }
+}

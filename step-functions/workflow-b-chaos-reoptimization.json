@@ -1,0 +1,127 @@
+{
+  "name": "ChaosModeReOptimization",
+  "stateMachineType": "STANDARD",
+  "definition": {
+    "Comment": "Chaos Mode Re-Optimization Workflow - Shaadi Seating Solver",
+    "StartAt": "ReceiveDisruptionEvent",
+    "States": {
+      "ReceiveDisruptionEvent": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:receive-disruption-event",
+        "Next": "FetchCurrentSeatingVersion",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "FetchCurrentSeatingVersion": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:fetch-current-seating-version",
+        "Next": "FetchUpdatedGuestVenueData",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "FetchUpdatedGuestVenueData": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:fetch-updated-guest-venue-data",
+        "Next": "IdentifyAffectedGuests",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "IdentifyAffectedGuests": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function-identify-affected-guests",
+        "Next": "RunMinimumDisruptionOptimization",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "RunMinimumDisruptionOptimization": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:run-minimum-disruption-optimization",
+        "Next": "ValidateAllHardConstraints",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "ValidateAllHardConstraints": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function-validate-all-hard-constraints",
+        "Next": "CompareOldAndNewArrangements",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "CompareOldAndNewArrangements": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function-compare-arrangements",
+        "Next": "SaveProposedSeatingVersion",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "SaveProposedSeatingVersion": {
+        "Type": "Task",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function-save-proposed-seating-version",
+        "Next": "NotifyFrontend",
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "NotifyFrontend": {
+        "Type": "Task",
+        "Resource": "arn:aws:sns:us-east-1:123456789012:shaadi-seating-notifications",
+        "End": true,
+        "Catch": [
+          {
+            "ErrorEquals": ["States.ALL"],
+            "ResultPath": "$.error",
+            "Next": "ReturnError"
+          }
+        ]
+      },
+      "ReturnError": {
+        "Type": "Fail",
+        "Cause": "$.error.cause",
+        "Error": "$.error.error"
+      }
+    }
+  },
+  "Outputs": {
+    "workflow": "ChaosModeReOptimization",
+    "status": "awaiting_approval"
+  }
+}
